@@ -1,5 +1,6 @@
 import re
 import string
+import spacy
 
 import gensim
 import nltk
@@ -11,6 +12,8 @@ from nltk.tokenize import word_tokenize
 from nltk.stem import WordNetLemmatizer
 from textblob import TextBlob
 from disaster_tweets.config import EXTERNAL_DATA_DIR
+
+nlp = spacy.load("en_core_web_sm")
 
 nltk.download("stopwords")
 nltk.download('wordnet')
@@ -131,3 +134,8 @@ def get_polarity_pct(s: pd.Series) -> pd.Series:
     polarity = polarity_score.map(lambda x: sentiment(x))
 
     return polarity.value_counts() / len(s)
+
+
+def ner(text: str) -> list[tuple[str, str]]:
+    doc = nlp(text)
+    return [(x.text,x.label_) for x in doc.ents]

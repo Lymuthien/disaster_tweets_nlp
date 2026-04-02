@@ -1,3 +1,5 @@
+from typing import Callable, Protocol
+
 import matplotlib.pyplot as plt
 import seaborn as sns
 import pandas as pd
@@ -11,9 +13,6 @@ def set_plot_params():
     plt.rcParams["grid.alpha"] = 0.3
     plt.rcParams["grid.linestyle"] = "--"
     sns.set_style("darkgrid")
-
-
-set_plot_params()
 
 
 def plot_chr_count_hist(data_dis: pd.Series, data_ndis: pd.Series):
@@ -98,23 +97,48 @@ def _subplot_top_kwords(freq: pd.Series, kw: pd.Series, ax: plt.Axes, suffix: st
     ax.set_xlabel("Number of occurrences")
 
 
-def plot_top_keywords(data_dis: pd.Series, data_ndis: pd.Series, top_n: int = 10):
+def subplot_top_ent_types(freq: pd.Series, kw: pd.Series, ax: plt.Axes, suffix: str):
+    sns.barplot(x=freq, y=kw, hue=kw, palette="viridis", ax=ax)
+    ax.set_title(f"Top Most Frequently Entity Types: {suffix}")
+    ax.set_ylabel("Entity Type")
+    ax.set_xlabel("Number of occurrences")
+
+
+def plot_top_data(
+    data_dis: pd.Series,
+    data_ndis: pd.Series,
+    top_n: int = 10,
+    func: Callable[[pd.Series, pd.Series, plt.Axes, str], None] = _subplot_top_kwords,
+):
     fig, axes = plt.subplots(1, 2, figsize=(12, 5))
 
     data_dis = data_dis[:top_n]
-    _subplot_top_kwords(data_dis, data_dis.index, axes[0], DIS_TITLE)
+    func(data_dis, data_dis.index, axes[0], DIS_TITLE)
 
     data_ndis = data_ndis[:top_n]
-    _subplot_top_kwords(data_ndis, data_ndis.index, axes[1], NDIS_TITLE)
+    func(data_ndis, data_ndis.index, axes[1], NDIS_TITLE)
 
     plt.tight_layout()
     plt.show()
 
 
 def plot_polarity_pct(dis_pct: pd.Series, ndis_pct: pd.Series):
-    plt.bar(dis_pct.index, dis_pct, label=DIS_TITLE, alpha=0.5, edgecolor='black')
-    plt.bar(ndis_pct.index, ndis_pct, label=NDIS_TITLE, alpha=0.5, edgecolor='black')
+    plt.bar(dis_pct.index, dis_pct, label=DIS_TITLE, alpha=0.5, edgecolor="black")
+    plt.bar(ndis_pct.index, ndis_pct, label=NDIS_TITLE, alpha=0.5, edgecolor="black")
     plt.title("Sentiment polarity")
     plt.ylabel("Percentage of all data")
     plt.legend()
+    plt.show()
+
+
+def plot_top_ent_names(values: pd.Series, ent_type: str, top_n: int = 10):
+    fig, axes = plt.subplots(figsize=(12, 5))
+    values = values[:top_n]
+    index = values.index
+
+    sns.barplot(x=values, y=index, hue=index, palette="viridis", ax=axes)
+    axes.set_title(f"Top Most Frequently Values of {ent_type}.")
+    axes.set_ylabel("Value")
+    axes.set_xlabel("Number of occurrences")
+
     plt.show()

@@ -37,14 +37,22 @@ def get_target_pct_by_topic(lda_model, bow_corpus, targets: pd.Series) -> pd.Dat
     doc_topics = [lda_model.get_document_topics(bow) for bow in bow_corpus]
     main_topic = [max(t, key=lambda x: x[1])[0] for t in doc_topics]
 
-    df_topics = pd.DataFrame(
-        {"main_topic": main_topic, "target": targets}
-    )
+    df_topics = pd.DataFrame({"main_topic": main_topic, "target": targets})
 
     class_pct = (
-        df_topics.groupby("main_topic")["target"]
-        .value_counts(normalize=True)
-        .unstack()
+        df_topics.groupby("main_topic")["target"].value_counts(normalize=True).unstack()
     )
     class_pct = class_pct * 100
     return class_pct
+
+
+def get_entity_types_count(ne_pairs: pd.Series) -> pd.Series:
+    entity_types = ne_pairs.apply(lambda x: [pair[1] for pair in x])
+    return entity_types.explode().value_counts()
+
+
+def get_names_by_entity(ne_pairs: pd.Series, entity: str) -> pd.Series:
+    entity_types = ne_pairs.apply(
+        lambda x: [pair[0] for pair in x if pair[1] == entity]
+    )
+    return entity_types.explode().value_counts()
